@@ -412,6 +412,142 @@ a:hover {
   margin-bottom: 4px;
 }
 
+/* W3Schools-style Chapter Navigation & Dividers */
+.sec-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0 14px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sec-link {
+  font-size: 0.78em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  text-decoration: none;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sec-link:hover {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--ink);
+  opacity: 1;
+}
+
+.chapter {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 2px solid var(--line);
+  scroll-margin-top: 84px;
+}
+
+.chapter.first-chapter {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: none;
+}
+
+.chapter-h2 {
+  font-size: 1.28em;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+
+.chapter-prose {
+  margin: 0 0 14px;
+  max-width: 66ch;
+}
+
+.dive-step {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.dive-h3 {
+  font-size: 1.05em;
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.proc-box {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 12px;
+}
+
+.proc-lab {
+  display: block;
+  font-size: 0.76em;
+  font-weight: 700;
+  color: var(--blue);
+  margin-bottom: 6px;
+}
+
+.proc-box ol {
+  margin: 0;
+  padding-left: 1.25em;
+}
+
+.proc-box li {
+  margin: 6px 0;
+  font-size: 0.94em;
+}
+
+/* Antigravity Mentor Panel */
+.mentor-panel {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+}
+
+.mentor-h3 {
+  font-size: 1em;
+  font-weight: 700;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--purple);
+}
+
+.mentor-prompt-box {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.88em;
+  line-height: 1.55;
+  margin: 10px 0 12px;
+  color: var(--ink);
+}
+
+/* Auto-advance quiz status */
+.quiz-auto-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 0.84em;
+  color: var(--muted);
+}
+
 .box {
   background: var(--card);
   border: 1.5px solid var(--line);

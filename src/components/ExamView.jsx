@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { UNITS, LESSONS, EXAM_POOL } from '../data/courseData';
 
 function shuffle(arr) {
@@ -15,25 +15,43 @@ export default function ExamView({ onGoToLesson }) {
   const [unit, setUnit] = useState('all');
   const [session, setSession] = useState(null);
   const [picked, setPicked] = useState(null);
+  const [paused, setPaused] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (!session || picked === null || paused) return undefined;
+    if (session.idx >= session.set.length) return undefined;
+
+    timerRef.current = setTimeout(() => {
+      setSession((prev) => (prev ? { ...prev, idx: prev.idx + 1 } : prev));
+      setPicked(null);
+    }, 1800);
+
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [session, picked, paused]);
 
   const startExam = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
     const filtered = EXAM_POOL.filter(
       (q) => unit === 'all' || q.u === Number(unit),
     );
     const chosen = shuffle(filtered).slice(0, Math.min(count, filtered.length));
     setSession({ set: chosen, idx: 0, score: 0, missed: [] });
     setPicked(null);
+    setPaused(false);
   };
 
   if (!session) {
     return (
       <div className="col">
-        <h2 className="view-h2">Exam & Scenario Drill</h2>
+        <h2 className="view-h2">Exam &amp; Scenario Drill</h2>
         <div className="box b-q">
           <span className="box-lab">How it works</span>
           <ul>
             <li>Randomized real-client scenarios pulled from all {LESSONS.length} lessons.</li>
-            <li>One question per screen with instant explanation.</li>
+            <li>One question per screen with automatic advance after answering (plus Pause if you want more time).</li>
             <li>At the end, see your score and clickable links to the exact lessons to review.</li>
           </ul>
         </div>
@@ -132,6 +150,7 @@ export default function ExamView({ onGoToLesson }) {
   const chooseOption = (oi) => {
     if (answered) return;
     setPicked(oi);
+    setPaused(false);
     const ok = oi === currentQ.a;
     setSession((prev) => ({
       ...prev,
@@ -141,6 +160,8 @@ export default function ExamView({ onGoToLesson }) {
   };
 
   const nextQuestion = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setPaused(false);
     setSession((prev) => ({ ...prev, idx: prev.idx + 1 }));
     setPicked(null);
   };
@@ -184,19 +205,47 @@ export default function ExamView({ onGoToLesson }) {
             );
           })}
         </div>
+
         {answered && (
-          <div className="why">
-            <strong>{isRight ? 'Correct.' : 'Review this:'}</strong> {currentQ.why}
-          </div>
+          <>
+            <div className="why">
+              <strong>{isRight ? 'Correct.' : 'Review this:'}</strong> {currentQ.why}
+            </div>
+            <div className="quiz-auto-bar">
+              <span>
+                {paused
+                  ? 'Auto-advance paused.'
+                  : session.idx === session.set.length - 1
+                    ? 'Showing final result...'
+                    : 'Moving to next question automatically...'}
+              </span>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="tbtn"
+                  onClick={() => setPaused((p) => !p)}
+                >
+                  {paused ? 'Resume' : 'Pause'}
+                </button>
+                <button type="button" className="tbtn" onClick={nextQuestion}>
+                  {session.idx === session.set.length - 1 ? 'See result →' : 'Next now →'}
+                </button>
+              </div>
+            </div>
+          </>
         )}
       </div>
 
       <div className="navrow">
-        <button type="button" className="btn" onClick={() => setSession(null)}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            if (timerRef.current) clearTimeout(timerRef.current);
+            setSession(null);
+          }}
+        >
           Quit
-        </button>
-        <button type="button" className="btn pri" disabled={!answered} onClick={nextQuestion}>
-          {session.idx === session.set.length - 1 ? 'See result' : 'Next →'}
         </button>
       </div>
     </div>
