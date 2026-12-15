@@ -1,14 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { UNITS, LESSONS } from '../data/courseData';
 
+const UNIT_EMOJIS = ['📥', '🎧', '⚙️', '🚀', '✨'];
+
 export default function Sidebar({ cur, done, onSelect, mobileOpen }) {
   const [openUnits, setOpenUnits] = useState(() => ({ [LESSONS[cur].u]: true }));
+  const activeItemRef = useRef(null);
 
   useEffect(() => {
     const activeUnit = LESSONS[cur].u;
     setOpenUnits((prev) => (prev[activeUnit] ? prev : { ...prev, [activeUnit]: true }));
   }, [cur]);
+
+  useEffect(() => {
+    if (activeItemRef.current) {
+      activeItemRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [cur, openUnits]);
 
   const toggleUnit = (ui) => {
     setOpenUnits((prev) => ({ ...prev, [ui]: !prev[ui] }));
@@ -22,7 +31,7 @@ export default function Sidebar({ cur, done, onSelect, mobileOpen }) {
         <span>
           {doneCount} of {LESSONS.length} lessons done
         </span>
-        <span>4h/day sprint</span>
+        <span>⏱️ 4h/day</span>
       </div>
 
       {UNITS.map((unitName, ui) => {
@@ -40,6 +49,7 @@ export default function Sidebar({ cur, done, onSelect, mobileOpen }) {
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                <span aria-hidden="true">{UNIT_EMOJIS[ui] || '📘'}</span>
                 <span>
                   {ui + 1}. {unitName}
                 </span>
@@ -58,6 +68,7 @@ export default function Sidebar({ cur, done, onSelect, mobileOpen }) {
                   return (
                     <li key={lesson.t}>
                       <button
+                        ref={isCur ? activeItemRef : null}
                         type="button"
                         className={`li-btn ${isCur ? 'cur' : ''} ${isDone ? 'done' : ''}`}
                         onClick={() => onSelect(idx)}

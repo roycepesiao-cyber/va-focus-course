@@ -9,6 +9,16 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { UNITS, LESSONS } from '../data/courseData';
+import LessonDiagram from './LessonDiagram';
+
+const UNIT_EMOJIS = ['📥', '🎧', '⚙️', '🚀', '✨'];
+const LESSON_EMOJIS = [
+  '📥', '📅', '📊', '📁',
+  '🎫', '🛍️', '📞', '🤝',
+  '📋', '💼', '⚡',
+  '🤖', '⏱️', '🚀',
+  '📱', '🧾',
+];
 
 const TIER_COLORS = {
   Green: 'var(--green)',
@@ -30,6 +40,12 @@ const PROOF_STATUS_META = {
   ready: { label: '✓ Proof ready', badge: 'Ready to send', cls: 't-ready' },
 };
 
+function formatInline(text) {
+  return String(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
 export default function LessonView({
   cur,
   done,
@@ -43,7 +59,6 @@ export default function LessonView({
 }) {
   const lesson = LESSONS[cur];
 
-  // Auto-advancing 1-question-at-a-time Quick Check state
   const [qIdx, setQIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [qScore, setQScore] = useState(0);
@@ -111,12 +126,11 @@ export default function LessonView({
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
     } catch {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      // fallback silently if clipboard permission unavailable
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
   };
 
   const isDone = !!done[cur];
@@ -134,7 +148,7 @@ export default function LessonView({
     <div className="col">
       <div className="crumb">
         <span className="pill">
-          Unit {lesson.u + 1}: {UNITS[lesson.u]}
+          {UNIT_EMOJIS[lesson.u] || '📘'} Unit {lesson.u + 1}: {UNITS[lesson.u]}
         </span>
         <span className="tabular">
           {lesson.day} ({lesson.date})
@@ -145,37 +159,45 @@ export default function LessonView({
         <span className={`tag ${trackInfo.cls}`}>{trackInfo.label}</span>
       </div>
 
-      <h1 className="lesson-h1">{lesson.t}</h1>
+      <div className="lesson-hero">
+        <div className="lesson-icon-tile" aria-hidden="true">
+          {LESSON_EMOJIS[cur] || '📘'}
+        </div>
+        <h1 className="lesson-h1">{lesson.t}</h1>
+      </div>
 
       <div className="tldr">
-        <span className="tldr-lab">In one line</span>
+        <span className="tldr-lab">💡 In one line</span>
         {lesson.tldr}
       </div>
 
       {/* W3Schools-style Chapter Jump Strip */}
       <nav className="sec-nav" aria-label="Lesson chapters">
-        <a className="sec-link" href="#sec-concept">1. Concept</a>
-        <a className="sec-link" href="#sec-deepdive">2. Step-by-Step</a>
-        <a className="sec-link" href="#sec-reference">3. Reference</a>
-        <a className="sec-link" href="#sec-case">4. Client Case</a>
-        {lesson.focusVideo && <a className="sec-link" href="#sec-video">5. Focus Video</a>}
+        <a className="sec-link" href="#sec-concept">💡 1. Concept</a>
+        <a className="sec-link" href="#sec-deepdive">🧭 2. Step-by-Step</a>
+        <a className="sec-link" href="#sec-reference">📋 3. Reference</a>
+        <a className="sec-link" href="#sec-case">🎯 4. Client Case</a>
+        {lesson.focusVideo && <a className="sec-link" href="#sec-video">🎬 5. Video</a>}
         {lesson.proofBuild && (
           <a className="sec-link" href="#sec-proof">
-            {lesson.focusVideo ? '6' : '5'}. Proof &amp; Mentor
+            🛠️ {lesson.focusVideo ? '6' : '5'}. Proof &amp; Mentor
           </a>
         )}
         <a className="sec-link" href="#sec-quiz">
-          {lesson.focusVideo ? '7' : '6'}. Quick Check
+          ⚡ {lesson.focusVideo ? '7' : '6'}. Quick Check
         </a>
       </nav>
 
       {/* SECTION 1: CONCEPT & WHY IT MATTERS */}
       <section id="sec-concept" className="chapter first-chapter">
-        <h2 className="chapter-h2">1. Why This Matters on a Real Shift</h2>
+        <h2 className="chapter-h2">💡 1. Why This Matters on a Real Shift</h2>
         <p className="chapter-prose">{lesson.whyItMatters}</p>
+
+        <LessonDiagram cur={cur} />
+
         {lesson.marketNote && (
           <div className="box b-note">
-            <span className="box-lab">2026 market &amp; Reddit context</span>
+            <span className="box-lab">📈 2026 market &amp; Reddit context</span>
             <p>{lesson.marketNote}</p>
           </div>
         )}
@@ -184,7 +206,7 @@ export default function LessonView({
       {/* SECTION 2: STEP-BY-STEP DEEP DIVE */}
       {lesson.deepDive?.length > 0 && (
         <section id="sec-deepdive" className="chapter">
-          <h2 className="chapter-h2">2. Step-by-Step Deep Dive</h2>
+          <h2 className="chapter-h2">🧭 2. Step-by-Step Deep Dive</h2>
           {lesson.deepDive.map((part, idx) => (
             <div key={idx} className="dive-step">
               <h3 className="dive-h3">{part.heading}</h3>
@@ -193,10 +215,13 @@ export default function LessonView({
               </p>
               {part.steps?.length > 0 && (
                 <div className="proc-box">
-                  <span className="proc-lab">How to apply this on shift</span>
+                  <span className="proc-lab">✅ How to apply this on shift</span>
                   <ol>
                     {part.steps.map((step, si) => (
-                      <li key={si}>{step}</li>
+                      <li
+                        key={si}
+                        dangerouslySetInnerHTML={{ __html: formatInline(step) }}
+                      />
                     ))}
                   </ol>
                 </div>
@@ -208,12 +233,12 @@ export default function LessonView({
 
       {/* SECTION 3: QUICK REFERENCE & KEY POINTS */}
       <section id="sec-reference" className="chapter">
-        <h2 className="chapter-h2">3. Quick Reference &amp; Key Rules</h2>
+        <h2 className="chapter-h2">📋 3. Quick Reference &amp; Key Rules</h2>
         <div className="box b-key">
-          <span className="box-lab">Key points</span>
+          <span className="box-lab">📌 Key points</span>
           <ul>
             {lesson.pts.map((pt, idx) => (
-              <li key={idx} dangerouslySetInnerHTML={{ __html: pt }} />
+              <li key={idx} dangerouslySetInnerHTML={{ __html: formatInline(pt) }} />
             ))}
           </ul>
 
@@ -232,7 +257,7 @@ export default function LessonView({
                     <tr key={ri}>
                       {row.map((cell, ci) =>
                         lesson.table.tier && ci === 0 ? (
-                          <td key={ci}>
+                          <td key={ci} className="tier-cell">
                             <span
                               className="tier-dot"
                               style={{ background: TIER_COLORS[cell] || 'var(--blue)' }}
@@ -240,7 +265,10 @@ export default function LessonView({
                             <strong>{cell}</strong>
                           </td>
                         ) : (
-                          <td key={ci} dangerouslySetInnerHTML={{ __html: cell }} />
+                          <td
+                            key={ci}
+                            dangerouslySetInnerHTML={{ __html: formatInline(cell) }}
+                          />
                         ),
                       )}
                     </tr>
@@ -254,14 +282,14 @@ export default function LessonView({
 
       {/* SECTION 4: CLIENT WALKTHROUGH & COMMON TRAP */}
       <section id="sec-case" className="chapter">
-        <h2 className="chapter-h2">4. Real-World Client Case &amp; Common Trap</h2>
+        <h2 className="chapter-h2">🎯 4. Real-World Client Case &amp; Common Trap</h2>
         <div className="box b-ex">
-          <span className="box-lab">Real-world client example</span>
+          <span className="box-lab">✅ Real-world client example</span>
           <p>{lesson.ex}</p>
         </div>
 
         <div className="box b-trap">
-          <span className="box-lab">Common trap</span>
+          <span className="box-lab">⚠️ Common trap</span>
           <p>{lesson.trap}</p>
         </div>
       </section>
@@ -269,9 +297,9 @@ export default function LessonView({
       {/* SECTION 5: VETTED 2026 FOCUS VIDEO */}
       {lesson.focusVideo && (
         <section id="sec-video" className="chapter">
-          <h2 className="chapter-h2">5. Vetted 2026 Focus Video</h2>
+          <h2 className="chapter-h2">🎬 5. Vetted 2026 Focus Video</h2>
           <div className="box b-note">
-            <span className="box-lab">Watch &amp; follow live UI</span>
+            <span className="box-lab">▶️ Watch &amp; follow live UI</span>
             <div>
               <a
                 href={lesson.focusVideo.url}
@@ -304,7 +332,7 @@ export default function LessonView({
                       rel="noopener noreferrer"
                       className="jump-link tabular"
                     >
-                      <span>Jump to {ch.time}:</span>
+                      <span>⏩ {ch.time}:</span>
                       <span>{ch.label}</span>
                       <ExternalLink size={12} />
                     </a>
@@ -320,7 +348,7 @@ export default function LessonView({
       {lesson.proofBuild && (
         <section id="sec-proof" className="chapter">
           <h2 className="chapter-h2">
-            {lesson.focusVideo ? '6' : '5'}. Hands-On Proof Project &amp; Antigravity Mentor
+            🛠️ {lesson.focusVideo ? '6' : '5'}. Hands-On Proof Project &amp; Antigravity Mentor
           </h2>
           <div className="box b-ex">
             <div
@@ -334,7 +362,7 @@ export default function LessonView({
               }}
             >
               <span className="box-lab" style={{ marginBottom: 0 }}>
-                Proof-first build (2 hrs)
+                📦 Proof-first build (2 hrs)
               </span>
               <span className={`tag ${pMeta.cls} tabular`}>
                 {pMeta.badge} ({completedStepCount}/{lesson.proofBuild.steps.length})
@@ -384,7 +412,7 @@ export default function LessonView({
               <div className="mentor-panel">
                 <h3 className="mentor-h3">
                   <Sparkles size={16} />
-                  <span>Work With Antigravity as Your Mentor</span>
+                  <span>🤖 Work With Antigravity as Your Mentor</span>
                 </h3>
                 <ol style={{ margin: '0 0 10px', paddingLeft: '1.25em', fontSize: '0.9em' }}>
                   {lesson.proofBuild.mentorGuide.howToWork.map((step, mi) => (
@@ -395,17 +423,20 @@ export default function LessonView({
                 </ol>
 
                 <div className="mentor-prompt-box">
-                  <strong style={{ display: 'block', fontSize: '0.82em', marginBottom: '4px', color: 'var(--muted)' }}>
-                    Ready-to-paste Mentor Prompt:
+                  <strong
+                    style={{
+                      display: 'block',
+                      fontSize: '0.82em',
+                      marginBottom: '4px',
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    💬 Ready-to-paste Mentor Prompt:
                   </strong>
                   {lesson.proofBuild.mentorGuide.prompt}
                 </div>
 
-                <button
-                  type="button"
-                  className="tbtn"
-                  onClick={copyMentorPrompt}
-                >
+                <button type="button" className="tbtn" onClick={copyMentorPrompt}>
                   {copied ? <Check size={14} /> : <Copy size={14} />}
                   <span>{copied ? 'Copied! Paste into Antigravity chat' : 'Copy Mentor Prompt'}</span>
                 </button>
@@ -415,16 +446,16 @@ export default function LessonView({
         </section>
       )}
 
-      {/* SECTION 7: AUTO-ADVANCING QUICK CHECK (1 QUESTION AT A TIME) */}
+      {/* SECTION 7: AUTO-ADVANCING QUICK CHECK */}
       <section id="sec-quiz" className="chapter">
         <h2 className="chapter-h2">
-          {lesson.focusVideo ? '7' : '6'}. Quick Check (Auto-Advance)
+          ⚡ {lesson.focusVideo ? '7' : '6'}. Quick Check (Auto-Advance)
         </h2>
 
         <div className="box b-q">
           {qFinished ? (
             <div>
-              <span className="box-lab">Quick check complete</span>
+              <span className="box-lab">🏆 Quick check complete</span>
               <div className="score tabular" style={{ marginTop: '4px' }}>
                 {qScore} / {lesson.q.length}
               </div>
@@ -490,7 +521,7 @@ export default function LessonView({
               {picked !== null && (
                 <>
                   <div className="why">
-                    <strong>{picked === activeQ.a ? 'Correct.' : 'Review this:'}</strong>{' '}
+                    <strong>{picked === activeQ.a ? '✅ Correct.' : '💡 Review this:'}</strong>{' '}
                     {activeQ.why}
                   </div>
                   <div className="quiz-auto-bar">

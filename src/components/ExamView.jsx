@@ -46,7 +46,7 @@ export default function ExamView({ onGoToLesson }) {
   if (!session) {
     return (
       <div className="col">
-        <h2 className="view-h2">Exam &amp; Scenario Drill</h2>
+        <h2 className="view-h2">🎓 Exam &amp; Scenario Drill</h2>
         <div className="box b-q">
           <span className="box-lab">How it works</span>
           <ul>

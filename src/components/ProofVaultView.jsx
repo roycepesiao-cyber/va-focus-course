@@ -41,7 +41,7 @@ export default function ProofVaultView({
 
   return (
     <div className="col">
-      <h2 className="view-h2">Proof Vault</h2>
+      <h2 className="view-h2">📦 Proof Vault</h2>
       <p className="muted" style={{ marginTop: 0, marginBottom: '14px' }}>
         Proof-First Rule: a skill goes on your resume only after its fresh mock sample is saved inside{' '}
         <code>03-portfolio-proofs/</code>. Core sprint proofs ready:{' '}

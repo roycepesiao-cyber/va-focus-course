@@ -1,4 +1,16 @@
 import { useState, useEffect } from 'react';
+import {
+  BookOpen,
+  Layers,
+  GraduationCap,
+  FolderKanban,
+  BookMarked,
+  Library,
+  Sun,
+  Moon,
+  Eye,
+  Menu,
+} from 'lucide-react';
 import { LESSONS } from './data/courseData';
 import { useCourseState } from './hooks/useCourseState';
 import Sidebar from './components/Sidebar';
@@ -10,12 +22,12 @@ import GlossaryView from './components/GlossaryView';
 import SourcesView from './components/SourcesView';
 
 const TABS = [
-  { id: 'learn', label: 'Learn' },
-  { id: 'flash', label: 'Flashcards' },
-  { id: 'exam', label: 'Exam' },
-  { id: 'proofs', label: 'Proof Vault' },
-  { id: 'gloss', label: 'Glossary' },
-  { id: 'src', label: 'Sources' },
+  { id: 'learn', label: 'Learn', Icon: BookOpen },
+  { id: 'flash', label: 'Flashcards', Icon: Layers },
+  { id: 'exam', label: 'Exam', Icon: GraduationCap },
+  { id: 'proofs', label: 'Proof Vault', Icon: FolderKanban },
+  { id: 'gloss', label: 'Glossary', Icon: BookMarked },
+  { id: 'src', label: 'Sources', Icon: Library },
 ];
 
 export default function App() {
@@ -79,19 +91,20 @@ export default function App() {
           </div>
 
           <nav className="tabs" role="tablist" aria-label="Course views">
-            {TABS.map((tab) => (
+            {TABS.map(({ id, label, Icon }) => (
               <button
-                key={tab.id}
+                key={id}
                 type="button"
                 role="tab"
                 className="tab"
-                aria-selected={state.view === tab.id}
+                aria-selected={state.view === id}
                 onClick={() => {
-                  setView(tab.id);
+                  setView(id);
                   setMobileMenuOpen(false);
                 }}
               >
-                {tab.label}
+                <Icon size={15} aria-hidden="true" />
+                <span>{label}</span>
               </button>
             ))}
           </nav>
@@ -103,7 +116,8 @@ export default function App() {
                 className="tbtn menu-btn"
                 onClick={() => setMobileMenuOpen((o) => !o)}
               >
-                Lessons
+                <Menu size={14} aria-hidden="true" />
+                <span>Lessons</span>
               </button>
             )}
             <button
@@ -113,7 +127,8 @@ export default function App() {
               title="Hide the lesson list"
               onClick={toggleFocus}
             >
-              Focus
+              <Eye size={14} aria-hidden="true" />
+              <span>Focus</span>
             </button>
             <button
               type="button"
@@ -129,7 +144,8 @@ export default function App() {
               title="Switch light or dark mode"
               onClick={toggleTheme}
             >
-              {isDark ? 'Light' : 'Dark'}
+              {isDark ? <Sun size={14} aria-hidden="true" /> : <Moon size={14} aria-hidden="true" />}
+              <span>{isDark ? 'Light' : 'Dark'}</span>
             </button>
           </div>
         </div>
